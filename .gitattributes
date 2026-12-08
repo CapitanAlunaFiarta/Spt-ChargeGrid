@@ -1,0 +1,5 @@
+* text=auto
+# Scripturile rulează în containere Linux: fără CRLF de la Windows
+*.sh text eol=lf
+mvnw text eol=lf
+*.cmd text eol=crlf

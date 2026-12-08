@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChargeGrid · Aplicație</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .topbar .who { margin-left: auto; font-size: 0.875rem; color: var(--on-navy-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #logout { flex: none; }
+  @media (max-width: 600px) { .topbar .who { display: none; } #logout { margin-left: auto; } }
+  main { max-width: var(--width); margin: var(--s6) auto; padding: 0 var(--s5); }
+  .card { margin-bottom: var(--s4); }
+  h2 { font-size: 1.25rem; margin: 0 0 var(--s4); }
+  h3 { font-size: 1.0625rem; margin: 0 0 2px; }
+  label { margin-top: var(--s2); }
+  button { font: 600 0.875rem/1 var(--font-body); padding: 10px 14px; border-radius: var(--r-control); cursor: pointer;
+    background: var(--gold); color: var(--navy); border: 1px solid transparent; }
+  button:hover { background: var(--gold-hover); }
+  button.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  button.ghost:hover { border-color: var(--muted); }
+  button.danger { background: transparent; color: var(--danger); border-color: var(--line); }
+  .topbar button.ghost { color: var(--on-navy); border-color: rgba(255,255,255,.3); }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s3); align-items: end; }
+  .tabs { display: flex; gap: var(--s2); margin-bottom: var(--s5); flex-wrap: wrap; }
+  .tabs button { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .tabs button.on { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: .06em; }
+  td select { width: auto; padding: 6px 8px; font-size: 0.8125rem; }
+  .table-scroll { overflow-x: auto; }
+  .station { border: 1px solid var(--line); border-radius: 12px; padding: var(--s4); margin-bottom: var(--s3); overflow-x: auto; }
+  .muted { font-size: 0.875rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s3); }
+  .stat { background: var(--bg); border-radius: 10px; padding: var(--s4); color: var(--muted); font-size: 0.875rem; }
+  .stat b { display: block; font: 700 1.625rem var(--font-display); color: var(--ink); margin-top: var(--s1); }
+  #msg { position: fixed; right: var(--s5); bottom: var(--s5); max-width: 380px; padding: 12px 16px; border-radius: var(--r-control);
+    color: #fff; display: none; font-size: 0.875rem; box-shadow: var(--shadow); }
+  .login { max-width: 440px; margin: var(--s8) auto; }
+  .login h2 { font-size: 1.5rem; }
+  .demo { display: flex; gap: var(--s2); margin-top: var(--s3); flex-wrap: wrap; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Sari la conținut</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="ChargeGrid, pagina principală">
+      <svg class="icon" viewBox="0 0 24 24" style="color:var(--gold);width:26px;height:26px" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+      <span>Charge<b>Grid</b></span>
+    </a>
+    <div class="who" id="who"></div>
+    <button class="ghost hidden" id="logout">Ieșire</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Autentificare -->
+  <section id="auth" class="card login">
+    <h2 id="authTitle">Autentificare</h2>
+    <form id="loginForm">
+      <label for="email">Email</label><input id="email" type="email" required>
+      <label for="password">Parolă</label><input id="password" type="password" required minlength="6">
+      <div id="regFields" class="hidden">
+        <label for="firstName">Prenume</label><input id="firstName">
+        <label for="lastName">Nume</label><input id="lastName">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button type="submit" id="authBtn">Intră în cont</button>
+        <button type="button" class="ghost" id="toggleReg">Cont nou de șofer</button>
+      </div>
+    </form>
+    <p class="muted" style="margin-top:18px">Conturi demo:</p>
+    <div class="demo">
+      <button type="button" class="ghost" data-demo="admin@chargegrid.ro|admin123">Admin</button>
+      <button type="button" class="ghost" data-demo="operator@chargegrid.ro|operator123">Operator</button>
+    </div>
+  </section>
+
+  <!-- Aplicația -->
+  <section id="app" class="hidden">
+    <nav class="tabs" id="tabs"></nav>
+    <div id="view"></div>
+  </section>
+</main>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<script>
+const S = { token: null, roles: [], email: '' };
+const has = r => S.roles.includes('ROLE_' + r);
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chip = s => `<span class="chip ${esc(s)}">${esc(s)}</span>`;
+const dt = s => s ? esc(s.replace('T', ' ').slice(0, 16)) : '–';
+
+function toast(text, ok = true) {
+  const m = $('msg'); m.textContent = text; m.style.background = ok ? '#047857' : '#B42318'; m.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', 3500);
+}
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json',
+      ...(S.token ? { Authorization: 'Bearer ' + S.token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const text = await r.text(); const data = text ? JSON.parse(text) : null;
+  if (!r.ok) throw new Error(data?.message || ('Eroare ' + r.status));
+  return data;
+}
+const run = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, false); } };
+
+// ---------- autentificare ----------
+let registering = false;
+$('toggleReg').onclick = () => {
+  registering = !registering;
+  $('regFields').classList.toggle('hidden', !registering);
+  $('authTitle').textContent = registering ? 'Cont nou de șofer' : 'Autentificare';
+  $('authBtn').textContent = registering ? 'Creează contul' : 'Intră în cont';
+  $('toggleReg').textContent = registering ? 'Am deja cont' : 'Cont nou de șofer';
+};
+document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => {
+  const [e, p] = b.dataset.demo.split('|'); $('email').value = e; $('password').value = p;
+  if (registering) $('toggleReg').click();
+});
+$('loginForm').onsubmit = run(async ev => {
+  ev.preventDefault();
+  const email = $('email').value, password = $('password').value;
+  if (registering) {
+    await api('POST', '/api/auth/register', { email, password, firstName: $('firstName').value, lastName: $('lastName').value });
+    toast('Cont creat');
+  }
+  const res = await api('POST', '/api/auth/login', { email, password });
+  S.token = res.token; S.roles = res.roles; S.email = email;
+  try { sessionStorage.setItem('cg', JSON.stringify(S)); } catch (e) {}
+  start();
+});
+$('logout').onclick = () => { try { sessionStorage.removeItem('cg'); } catch (e) {} location.reload(); };
+
+// ---------- navigare ----------
+const TABS = [
+  ['stations', 'Stații', () => true],
+  ['vehicles', 'Vehiculele mele', () => has('DRIVER')],
+  ['reservations', 'Rezervări', () => has('DRIVER') || has('ADMIN')],
+  ['sessions', 'Sesiuni de încărcare', () => true],
+  ['invoices', 'Facturi', () => has('DRIVER') || has('ADMIN')],
+  ['admin', 'Administrare', () => has('ADMIN')],
+];
+function start() {
+  $('auth').classList.add('hidden'); $('app').classList.remove('hidden'); $('logout').classList.remove('hidden');
+  $('who').textContent = `${S.email} · ${S.roles.map(r => r.replace('ROLE_', '')).join(', ')}`;
+  $('tabs').innerHTML = TABS.filter(t => t[2]()).map(t => `<button data-tab="${t[0]}">${t[1]}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
+  show('stations');
+}
+function show(tab) {
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  run(VIEWS[tab])();
+}
+
+// ---------- ecrane ----------
+const VIEWS = {
+  async stations() {
+    const city = VIEWS.city ?? '', type = VIEWS.type ?? '';
+    const q = new URLSearchParams({ size: 50, ...(city && { city }), ...(type && { connectorType: type }) });
+    const [page, vehicles] = await Promise.all([api('GET', '/api/stations?' + q),
+      has('DRIVER') ? api('GET', '/api/vehicles') : []]);
+    const vehOpts = vehicles.map(v => `<option value="${v.id}">${esc(v.plateNumber)} · ${esc(v.connectorType)}</option>`).join('');
+    const staff = has('OPERATOR') || has('ADMIN');
+    $('view').innerHTML = `
+      <div class="card"><h2>Caută stații</h2>
+        <div class="row">
+          <div><label for="fCity">Oraș</label><input id="fCity" value="${esc(city)}" placeholder="ex. Brasov"></div>
+          <div><label for="fType">Tip conector</label><select id="fType">
+            ${['', 'TYPE2', 'CCS2', 'CHADEMO'].map(t => `<option ${t === type ? 'selected' : ''} value="${t}">${t || 'Oricare'}</option>`).join('')}
+          </select></div>
+          <div><button id="fGo">Caută</button></div>
+        </div></div>
+      ${staff ? `<div class="card"><h2>Stație nouă</h2><div class="row">
+          <div><label for="nName">Nume</label><input id="nName"></div>
+          <div><label for="nAddr">Adresă</label><input id="nAddr"></div>
+          <div><label for="nCity">Oraș</label><input id="nCity"></div>
+          <div><button id="nGo">Adaugă stația</button></div></div></div>` : ''}
+      <div class="card"><h2>${page.totalElements} stații găsite</h2>
+        ${page.content.map(s => `<div class="station">
+          <h3>${esc(s.name)}</h3><div class="muted">${esc(s.address)}, ${esc(s.city)}</div>
+          <table><thead><tr><th>Conector</th><th>Putere</th><th>Preț</th><th>Stare</th><th></th></tr></thead><tbody>
+          ${s.connectors.map(c => `<tr><td>#${c.id} ${esc(c.connectorType)}</td><td>${c.maxPowerKw} kW</td>
+            <td>${c.pricePerKwh} ${esc(c.currency)}/kWh</td><td>${chip(c.status)}</td>
+            <td>${has('DRIVER') && c.status === 'AVAILABLE' ? `<button class="ghost" data-res="${c.id}">Rezervă / încarcă</button>` : ''}
+                ${staff ? `<select aria-label="Schimbă starea conectorului ${c.id}" data-st="${c.id}">${['AVAILABLE','RESERVED','CHARGING','OUT_OF_SERVICE']
+                  .map(x => `<option ${x === c.status ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}</td></tr>
+            <tr class="hidden" id="resRow${c.id}"><td colspan="5"><div class="row">
+              <div><label>Vehicul</label><select id="rv${c.id}">${vehOpts || '<option value="">Adaugă întâi un vehicul</option>'}</select></div>
+              <div><label>De la</label><input type="datetime-local" id="rs${c.id}"></div>
+              <div><label>Până la</label><input type="datetime-local" id="re${c.id}"></div>
+              <div style="display:flex;gap:6px"><button data-book="${c.id}">Rezervă</button><button class="ghost" data-now="${c.id}">Încarcă acum</button></div>
+            </div></td></tr>`).join('')}
+          </tbody></table>
+          ${staff ? `<div class="row" style="margin-top:10px">
+            <div><label>Tip</label><select id="ct${s.id}"><option>TYPE2</option><option>CCS2</option><option>CHADEMO</option></select></div>
+            <div><label>Putere (kW)</label><input id="cp${s.id}" type="number" value="22"></div>
+            <div><label>ID tarif</label><input id="cf${s.id}" type="number" value="1"></div>
+            <div><button class="ghost" data-addc="${s.id}">Adaugă conector</button></div></div>` : ''}
+        </div>`).join('') || '<p class="muted">Nicio stație.</p>'}
+      </div>`;
+    $('fGo').onclick = () => { VIEWS.city = $('fCity').value.trim(); VIEWS.type = $('fType').value; show('stations'); };
+    if (staff) $('nGo').onclick = run(async () => {
+      await api('POST', '/api/stations', { name: $('nName').value, address: $('nAddr').value, city: $('nCity').value });
+      toast('Stație adăugată'); show('stations');
+    });
+    const local = d => { const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+    document.querySelectorAll('[data-res]').forEach(b => b.onclick = () => {
+      const id = b.dataset.res; $('resRow' + id).classList.toggle('hidden');
+      $('rs' + id).value = local(new Date(Date.now() + 3600e3)); $('re' + id).value = local(new Date(Date.now() + 7200e3));
+    });
+    document.querySelectorAll('[data-book]').forEach(b => b.onclick = run(async () => {
+      const id = +b.dataset.book;
+      await api('POST', '/api/reservations', { connectorId: id, vehicleId: +$('rv' + id).value, startTime: $('rs' + id).value, endTime: $('re' + id).value });
+      toast('Rezervare confirmată'); show('stations');
+    }));
+    document.querySelectorAll('[data-now]').forEach(b => b.onclick = run(async () => {
+      const id = +b.dataset.now;
+      await api('POST', '/api/sessions', { connectorId: id, vehicleId: +$('rv' + id).value });
+      toast('Încărcarea a pornit'); show('sessions');
+    }));
+    document.querySelectorAll('[data-st]').forEach(s => s.onchange = run(async () => {
+      await api('PATCH', '/api/connectors/' + s.dataset.st, { status: s.value }); toast('Stare actualizată'); show('stations');
+    }));
+    document.querySelectorAll('[data-addc]').forEach(b => b.onclick = run(async () => {
+      const id = b.dataset.addc;
+      await api('POST', `/api/stations/${id}/connectors`, { connectorType: $('ct' + id).value, maxPowerKw: +$('cp' + id).value, tariffId: +$('cf' + id).value });
+      toast('Conector adăugat'); show('stations');
+    }));
+  },
+
+  async vehicles() {
+    const list = await api('GET', '/api/vehicles');
+    $('view').innerHTML = `<div class="card"><h2>Adaugă vehicul</h2><div class="row">
+        <div><label for="vP">Nr. înmatriculare</label><input id="vP" placeholder="BV01ABC"></div>
+        <div><label for="vB">Marcă</label><input id="vB"></div>
+        <div><label for="vM">Model</label><input id="vM"></div>
+        <div><label for="vK">Baterie (kWh)</label><input id="vK" type="number" value="60"></div>
+        <div><label for="vT">Conector</label><select id="vT"><option>CCS2</option><option>TYPE2</option><option>CHADEMO</option></select></div>
+        <div><button id="vGo">Adaugă</button></div></div></div>
+      <div class="card table-scroll"><h2>Vehiculele mele</h2><table><thead><tr><th>Număr</th><th>Vehicul</th><th>Baterie</th><th>Conector</th></tr></thead><tbody>
+      ${list.map(v => `<tr><td>${esc(v.plateNumber)}</td><td>${esc(v.brand)} ${esc(v.model)}</td><td>${v.batteryKwh ?? '–'} kWh</td><td>${esc(v.connectorType)}</td></tr>`).join('')
+        || '<tr><td colspan="4" class="muted">Niciun vehicul încă.</td></tr>'}</tbody></table></div>`;
+    $('vGo').onclick = run(async () => {
+      await api('POST', '/api/vehicles', { plateNumber: $('vP').value, brand: $('vB').value, model: $('vM').value,
+        batteryKwh: +$('vK').value, connectorType: $('vT').value });
+      toast('Vehicul adăugat'); show('vehicles');
+    });
+  },
+
+  async reservations() {
+    const page = await api('GET', '/api/reservations?size=50&sort=id,desc');
+    $('view').innerHTML = `<div class="card table-scroll"><h2>Rezervări</h2><table><thead><tr><th>#</th><th>Conector</th><th>Interval</th><th>Stare</th><th></th></tr></thead><tbody>
+      ${page.content.map(r => `<tr><td>${r.id}</td><td>#${r.connectorId}</td><td>${dt(r.startTime)} → ${dt(r.endTime)}</td><td>${chip(r.status)}</td>
+        <td>${has('DRIVER') && r.status === 'CONFIRMED' ? `<button class="ghost" data-start="${r.id}|${r.connectorId}|${r.vehicleId}">Pornește încărcarea</button>
+            <button class="danger" data-cancel="${r.id}">Anulează</button>` : ''}</td></tr>`).join('')
+        || '<tr><td colspan="5" class="muted">Nicio rezervare.</td></tr>'}</tbody></table></div>`;
+    document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = run(async () => {
+      await api('PATCH', '/api/reservations/' + b.dataset.cancel, { status: 'CANCELLED' }); toast('Rezervare anulată'); show('reservations');
+    }));
+    document.querySelectorAll('[data-start]').forEach(b => b.onclick = run(async () => {
+      const [rid, cid, vid] = b.dataset.start.split('|').map(Number);
+      await api('POST', '/api/sessions', { connectorId: cid, vehicleId: vid, reservationId: rid }); toast('Încărcarea a pornit'); show('sessions');
+    }));
+  },
+
+  async sessions() {
+    const page = await api('GET', '/api/sessions?size=50&sort=id,desc');
+    $('view').innerHTML = `<div class="card table-scroll"><h2>Sesiuni de încărcare</h2><table><thead><tr><th>#</th><th>Conector</th><th>Început</th><th>Sfârșit</th><th>Energie</th><th>Stare</th><th></th></tr></thead><tbody>
+      ${page.content.map(s => `<tr><td>${s.id}</td><td>#${s.connectorId}</td><td>${dt(s.startedAt)}</td><td>${dt(s.endedAt)}</td><td>${s.energyKwh} kWh</td><td>${chip(s.status)}</td>
+        <td>${s.status === 'ACTIVE' ? `<div style="display:flex;gap:6px"><input aria-label="Energie livrată (kWh)" id="kwh${s.id}" type="number" step="0.1" value="25" style="width:90px">
+          <button data-stop="${s.id}">Oprește</button></div>` : (s.invoiceId ? `factura #${s.invoiceId}` : '')}</td></tr>`).join('')
+        || '<tr><td colspan="7" class="muted">Nicio sesiune.</td></tr>'}</tbody></table></div>`;
+    document.querySelectorAll('[data-stop]').forEach(b => b.onclick = run(async () => {
+      const id = b.dataset.stop;
+      await api('PATCH', '/api/sessions/' + id, { energyKwh: +$('kwh' + id).value }); toast('Sesiune oprită, factura a fost emisă');
+      show(has('DRIVER') || has('ADMIN') ? 'invoices' : 'sessions');
+    }));
+  },
+
+  async invoices() {
+    const page = await api('GET', '/api/invoices?size=50&sort=id,desc');
+    $('view').innerHTML = `<div class="card table-scroll"><h2>Facturi</h2><table><thead><tr><th>#</th><th>Sesiune</th><th>Preț/kWh</th><th>Total</th><th>Emisă</th><th>Stare</th><th></th></tr></thead><tbody>
+      ${page.content.map(i => `<tr><td>${i.id}</td><td>#${i.sessionId}</td><td>${i.pricePerKwhApplied}</td><td><b>${i.totalAmount} ${esc(i.currency)}</b></td>
+        <td>${dt(i.issuedAt)}</td><td>${chip(i.paymentStatus)}</td>
+        <td>${has('DRIVER') && i.paymentStatus === 'UNPAID' ? `<button data-pay="${i.id}">Plătește</button>` : ''}</td></tr>`).join('')
+        || '<tr><td colspan="7" class="muted">Nicio factură.</td></tr>'}</tbody></table></div>`;
+    document.querySelectorAll('[data-pay]').forEach(b => b.onclick = run(async () => {
+      await api('PATCH', '/api/invoices/' + b.dataset.pay, { paymentStatus: 'PAID' }); toast('Factură plătită'); show('invoices');
+    }));
+  },
+
+  async admin() {
+    const [st, users] = await Promise.all([api('GET', '/api/stats'), api('GET', '/api/users?size=100')]);
+    $('view').innerHTML = `<div class="card"><h2>Statistici globale</h2><div class="stats">
+        <div class="stat">Rezervări<b>${st.reservations}</b></div><div class="stat">Sesiuni<b>${st.sessions}</b></div>
+        <div class="stat">Sesiuni active<b>${st.activeSessions}</b></div><div class="stat">Energie livrată<b>${st.energyKwh} kWh</b></div>
+        <div class="stat">Facturi<b>${st.invoices}</b></div><div class="stat">Încasat<b>${st.paidRevenue} RON</b></div></div></div>
+      <div class="card table-scroll"><h2>Utilizatori</h2><table><thead><tr><th>#</th><th>Email</th><th>Nume</th><th>Rol</th><th>Activ</th></tr></thead><tbody>
+      ${users.content.map(u => `<tr><td>${u.id}</td><td>${esc(u.email)}</td><td>${esc(u.firstName)} ${esc(u.lastName)}</td>
+        <td><select aria-label="Rolul utilizatorului ${u.id}" data-role="${u.id}">${['ROLE_DRIVER','ROLE_OPERATOR','ROLE_ADMIN'].map(r =>
+          `<option ${u.roles.includes(r) ? 'selected' : ''}>${r}</option>`).join('')}</select></td><td>${u.enabled ? 'da' : 'nu'}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    document.querySelectorAll('[data-role]').forEach(s => s.onchange = run(async () => {
+      await api('PATCH', '/api/users/' + s.dataset.role, { role: s.value }); toast('Rol schimbat');
+    }));
+  },
+};
+
+// Rămâi logat la reîncărcarea paginii (doar în acest tab)
+try { const saved = JSON.parse(sessionStorage.getItem('cg')); if (saved?.token) { Object.assign(S, saved); start(); } } catch (e) {}
+</script>
+</body>
+</html>

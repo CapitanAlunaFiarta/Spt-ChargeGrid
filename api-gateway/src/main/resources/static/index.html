@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChargeGrid · Încărcare pentru vehicule electrice</title>
+<meta name="description" content="Găsește, rezervă și plătește încărcarea mașinii electrice dintr-un singur loc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .nav { display: flex; gap: var(--s5); margin-left: auto; }
+  .nav a { color: var(--on-navy-muted); font-size: 0.9375rem; }
+  .nav a:hover { color: var(--on-navy); }
+  @media (max-width: 860px) { .nav { display: none; } .topbar .btn { margin-left: auto; } }
+
+  section { padding: var(--s9) 0; }
+  @media (max-width: 700px) { section { padding: var(--s8) 0; } }
+  .on-dark { background: var(--navy); color: var(--on-navy); }
+  .on-dark .muted { color: var(--on-navy-muted); }
+  h2 { font-size: 2rem; margin-top: var(--s3); max-width: 22ch; }
+  .lead { font-size: 1.125rem; color: var(--muted); max-width: 60ch; margin-top: var(--s4); }
+  .on-dark .lead { color: var(--on-navy-muted); }
+
+  /* Hero */
+  .hero { padding: var(--s8) 0 var(--s9); position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 48px 48px; mask-image: radial-gradient(ellipse at 75% 40%, #000 20%, transparent 70%); }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--s8); align-items: center; position: relative; }
+  @media (max-width: 960px) { .hero .wrap { grid-template-columns: 1fr; gap: var(--s7); } }
+  .hero h1 { font-size: clamp(2.25rem, 4.6vw, 3.5rem); margin-top: var(--s4); max-width: 16ch; }
+  .hero h1 em { font-style: normal; color: var(--gold); }
+  .hero .lead { font-size: 1.1875rem; }
+  .cta { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s6); }
+  .facts { display: flex; gap: var(--s5); flex-wrap: wrap; margin-top: var(--s6); padding: 0; list-style: none; font-size: 0.9375rem; color: var(--on-navy-muted); }
+  .facts li { display: flex; align-items: center; gap: var(--s2); }
+  .facts .icon { color: var(--gold); }
+
+  /* Macheta din hero */
+  .mock { background: var(--surface); color: var(--ink); border-radius: 18px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.6);
+    border: 1px solid rgba(255,255,255,.08); overflow: hidden; }
+  .mock-head { display: flex; justify-content: space-between; align-items: center; padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); }
+  .mock-head h3 { font-size: 1.0625rem; }
+  .demo-tag { font-size: 0.75rem; color: var(--gold-ink); background: var(--gold-soft); padding: 2px 8px; border-radius: var(--r-pill); font-weight: 600; }
+  .conn { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s4); align-items: center; padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); }
+  .plug { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold-ink); }
+  .conn b { display: block; font-weight: 600; }
+  .conn small { color: var(--muted); font-size: 0.8125rem; }
+  .mock-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s4) var(--s5); background: var(--bg); }
+  .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; flex: 1; }
+  .bar i { display: block; height: 100%; width: 64%; background: linear-gradient(90deg, var(--green), var(--gold)); }
+
+  /* Pași */
+  .steps { list-style: none; padding: 0; margin: var(--s8) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6); counter-reset: s; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .steps li { position: relative; padding-top: var(--s6); border-top: 2px solid var(--line); }
+  .steps li::before { counter-increment: s; content: "0" counter(s); position: absolute; top: -2px; left: 0; padding-top: var(--s3);
+    border-top: 2px solid var(--gold); font: 700 0.875rem var(--font-display); color: var(--gold-ink); width: 56px; }
+  .steps h3 { font-size: 1.375rem; margin: var(--s3) 0 var(--s3); }
+  .steps p { color: var(--muted); }
+  .steps .detail { margin-top: var(--s4); font-size: 0.875rem; color: var(--ink); display: flex; gap: var(--s2); }
+  .steps .detail .icon { color: var(--green-ink); }
+
+  /* Operatori */
+  .split { display: grid; grid-template-columns: .95fr 1.05fr; gap: var(--s8); align-items: center; }
+  @media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
+  .feat { list-style: none; padding: 0; margin: var(--s6) 0 0; display: grid; gap: var(--s5); }
+  .feat li { display: grid; grid-template-columns: auto 1fr; gap: var(--s4); }
+  .feat .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--gold-soft); color: var(--gold-ink); display: grid; place-items: center; }
+  .feat b { display: block; font-weight: 600; margin-bottom: 2px; }
+  .feat p { color: var(--muted); font-size: 0.9375rem; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); overflow: hidden; }
+  .panel-head { display: flex; justify-content: space-between; padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); font-weight: 600; }
+  .panel table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+  .panel th, .panel td { text-align: left; padding: 12px var(--s5); border-bottom: 1px solid var(--line); }
+  .panel th { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .panel tr:last-child td { border-bottom: 0; }
+  .log { font: 500 0.8125rem/1.7 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--navy); color: var(--on-navy-muted); padding: var(--s4) var(--s5); }
+  .log b { color: var(--gold); font-weight: 500; }
+
+  /* Arhitectură */
+  .arch { margin-top: var(--s8); display: grid; gap: var(--s4); }
+  .tier { display: grid; grid-template-columns: 140px 1fr; gap: var(--s5); align-items: center; }
+  @media (max-width: 700px) { .tier { grid-template-columns: 1fr; gap: var(--s2); } }
+  .tier > span { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: .1em; color: var(--on-navy-muted); }
+  .boxes { display: grid; gap: var(--s3); grid-template-columns: repeat(var(--n, 1), 1fr); }
+  @media (max-width: 700px) { .boxes { grid-template-columns: 1fr; } }
+  .box { border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: var(--s4); background: rgba(255,255,255,.03); }
+  .box b { font-family: var(--font-display); font-size: 1.0625rem; display: block; }
+  .box small { color: var(--on-navy-muted); font-size: 0.8125rem; }
+  .box.gold { border-color: var(--gold); background: rgba(217,174,78,.08); }
+  .box code { color: var(--gold); font-size: 0.8125rem; }
+  .flow { text-align: center; color: var(--gold); font-size: 0.8125rem; letter-spacing: .08em; }
+  .stack { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s7); padding: 0; list-style: none; }
+  .stack li { border: 1px solid rgba(255,255,255,.18); border-radius: var(--r-pill); padding: 6px 14px; font-size: 0.875rem; color: var(--on-navy); }
+
+  /* Echipa */
+  .team { list-style: none; padding: 0; margin: var(--s7) 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s5); }
+  @media (max-width: 960px) { .team { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .team { grid-template-columns: 1fr; } }
+  .team li { border-top: 2px solid var(--ink); padding-top: var(--s4); }
+  .team .av { width: 48px; height: 48px; border-radius: 50%; background: var(--navy); color: var(--gold); display: grid; place-items: center;
+    font: 700 1.125rem var(--font-display); margin-bottom: var(--s4); }
+  .team b { font-family: var(--font-display); font-size: 1.25rem; display: block; }
+  .team .role { color: var(--gold-ink); font-weight: 600; font-size: 0.875rem; margin: 2px 0 var(--s3); }
+  .team p { color: var(--muted); font-size: 0.9375rem; }
+
+  /* Final */
+  .final { background: var(--gold-soft); }
+  .final .wrap { display: flex; justify-content: space-between; align-items: center; gap: var(--s6); flex-wrap: wrap; }
+  .final h2 { margin: 0; }
+  @media (prefers-color-scheme: dark) {
+    .team .av { background: var(--navy-2); }
+    .final { background: var(--surface); border-top: 1px solid var(--gold); }
+    .final .btn-primary { background: var(--gold) !important; color: var(--navy) !important; }
+    section.on-dark, footer { border-top: 1px solid var(--line); }
+  }
+  footer { background: var(--navy); color: var(--on-navy-muted); padding: var(--s6) 0; font-size: 0.875rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Sari la conținut</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 12a15 15 0 0 1 20 0M5.5 15.5a10 10 0 0 1 13 0M9 19a5 5 0 0 1 6 0"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2zM9 7h6M9 11h6M9 15h4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="topbar on-dark">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="ChargeGrid, pagina principală">
+      <svg class="icon" style="color:var(--gold);width:26px;height:26px" aria-hidden="true"><use href="#i-bolt"/></svg>
+      <span>Charge<b>Grid</b></span>
+    </a>
+    <nav class="nav" aria-label="Secțiuni">
+      <a href="#cum">Cum funcționează</a>
+      <a href="#operatori">Operatori</a>
+      <a href="#arhitectura">Arhitectură</a>
+      <a href="#echipa">Echipa</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="app.html">Deschide aplicația</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="hero on-dark">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Rețea de stații de încărcare</span>
+        <h1>Găsește, rezervă și plătește <em>încărcarea</em> dintr-un singur loc.</h1>
+        <p class="lead">ChargeGrid arată ce conectoare sunt libere acum, îți ține locul pe intervalul ales
+          și emite factura în clipa în care oprești încărcarea.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="app.html">Deschide aplicația
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-secondary" href="#cum">Vezi cum funcționează</a>
+        </div>
+        <ul class="facts">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg>Stare live a conectoarelor</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Fără rezervări suprapuse</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg>Factură automată</li>
+        </ul>
+      </div>
+
+      <figure class="mock" aria-label="Exemplu de stație în aplicație, cu date demo" style="margin:0">
+        <div class="mock-head">
+          <div>
+            <h3>ChargeGrid Coresi</h3>
+            <small class="muted">Str. Zaharia Stancu 1, Brașov</small>
+          </div>
+          <span class="demo-tag">date demo</span>
+        </div>
+        <div class="conn">
+          <span class="plug"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg></span>
+          <div><b>TYPE2 · 22 kW</b><small>1.50 RON/kWh · Standard AC</small></div>
+          <span class="chip AVAILABLE">AVAILABLE</span>
+        </div>
+        <div class="conn">
+          <span class="plug"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+          <div><b>CCS2 · 150 kW</b><small>2.40 RON/kWh · Rapid DC</small></div>
+          <span class="chip CHARGING">CHARGING</span>
+        </div>
+        <div class="mock-foot">
+          <small class="muted">Sesiune activă</small>
+          <div class="bar" aria-hidden="true"><i></i></div>
+          <small><b>18.4 kWh</b></small>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Cum funcționează -->
+  <section id="cum">
+    <div class="wrap">
+      <span class="eyebrow">Pentru șoferi</span>
+      <h2>De la „unde încarc?” la factură, în trei pași.</h2>
+      <ol class="steps">
+        <li>
+          <h3>Caută</h3>
+          <p>Filtrezi stațiile după oraș și după tipul de conector al mașinii tale: TYPE2, CCS2 sau CHAdeMO.</p>
+          <p class="detail"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Vezi prețul pe kWh și starea fiecărui conector</p>
+        </li>
+        <li>
+          <h3>Rezervă</h3>
+          <p>Alegi vehiculul și intervalul. ChargeGrid verifică dacă tipul de conector se potrivește și dacă intervalul e liber.</p>
+          <p class="detail"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Un interval ocupat e refuzat pe loc</p>
+        </li>
+        <li>
+          <h3>Încarcă și plătește</h3>
+          <p>Pornești sesiunea pe conectorul rezervat. La oprire, energia livrată se înmulțește cu tariful și primești factura.</p>
+          <p class="detail"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Prețul rămâne cel din momentul facturării</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Operatori -->
+  <section id="operatori" style="background:var(--surface);border-block:1px solid var(--line)">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Pentru operatori și administratori</span>
+        <h2>Toată rețeaua, într-un singur panou.</h2>
+        <ul class="feat">
+          <li><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>
+            <div><b>Stații și conectoare</b><p>Adaugi stații, le atașezi conectoare și le scoți din funcțiune la nevoie.</p></div></li>
+          <li><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg></span>
+            <div><b>Tarife</b><p>Prețul pe kWh și taxa de ocupare se configurează per tarif; facturile vechi rămân neschimbate.</p></div></li>
+          <li><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg></span>
+            <div><b>Mesaje de la încărcătoare</b><p>Stațiile raportează starea și energia consumată, ca în protocolul OCPP (simulat în proiect).</p></div></li>
+          <li><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span>
+            <div><b>Statistici și utilizatori</b><p>Administratorul vede rezervările, energia livrată și încasările și gestionează rolurile.</p></div></li>
+        </ul>
+      </div>
+      <div class="panel" role="img" aria-label="Exemplu de panou de operator: trei conectoare cu stări diferite și mesaje de la încărcătoare">
+        <div class="panel-head"><span>Conectoare · Brașov</span><span class="demo-tag">date demo</span></div>
+        <table>
+          <thead><tr><th>Conector</th><th>Putere</th><th>Stare</th></tr></thead>
+          <tbody>
+            <tr><td>#1 TYPE2</td><td>22 kW</td><td><span class="chip AVAILABLE">AVAILABLE</span></td></tr>
+            <tr><td>#2 CCS2</td><td>150 kW</td><td><span class="chip CHARGING">CHARGING</span></td></tr>
+            <tr><td>#3 TYPE2</td><td>11 kW</td><td><span class="chip OUT_OF_SERVICE">OUT_OF_SERVICE</span></td></tr>
+          </tbody>
+        </table>
+        <div class="log">
+          <b>StatusNotification</b> conector 3 → OUT_OF_SERVICE<br>
+          <b>MeterValues</b> sesiune 5 → 24.500 kWh, oprită<br>
+          <b>Invoice</b> emisă automat · UNPAID
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Arhitectură -->
+  <section id="arhitectura" class="on-dark">
+    <div class="wrap">
+      <span class="eyebrow">Sub capotă</span>
+      <h2>Microservicii Spring Boot, containere Docker, cloud.</h2>
+      <p class="lead">Fiecare serviciu are baza lui de date și comunică prin REST. Toate cererile trec printr-un singur punct de intrare, cu autentificare JWT.</p>
+      <div class="arch" role="img" aria-label="Diagrama arhitecturii: clienții apelează api-gateway, care rutează către identity-service, station-service și booking-service, fiecare cu baza lui MySQL">
+        <div class="tier"><span>Clienți</span><div class="boxes" style="--n:2">
+          <div class="box"><b>Aplicația web</b><small>și Postman</small></div>
+          <div class="box"><b>Încărcătoare</b><small>simulator OCPP</small></div></div></div>
+        <div class="flow" aria-hidden="true">HTTP · JSON · Bearer JWT</div>
+        <div class="tier"><span>Intrare</span><div class="boxes">
+          <div class="box gold"><b>api-gateway</b><small>rutare <code>/api/**</code> · port 8080</small></div></div></div>
+        <div class="flow" aria-hidden="true">REST</div>
+        <div class="tier"><span>Servicii</span><div class="boxes" style="--n:3">
+          <div class="box"><b>identity-service</b><small>conturi, roluri, emitere JWT</small></div>
+          <div class="box"><b>station-service</b><small>stații, conectoare, tarife</small></div>
+          <div class="box"><b>booking-service</b><small>vehicule, rezervări, sesiuni, facturi</small></div></div></div>
+        <div class="tier"><span>Date</span><div class="boxes" style="--n:3">
+          <div class="box"><small>MySQL</small> <code>identity_db</code></div>
+          <div class="box"><small>MySQL</small> <code>station_db</code></div>
+          <div class="box"><small>MySQL</small> <code>booking_db</code></div></div></div>
+      </div>
+      <ul class="stack" aria-label="Tehnologii">
+        <li>Java 21</li><li>Spring Boot 4</li><li>Spring Security · JWT</li><li>Spring Data JPA</li>
+        <li>MySQL 8</li><li>Docker Compose</li><li>Azure</li><li>GitHub Actions</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Echipa -->
+  <section id="echipa">
+    <div class="wrap">
+      <span class="eyebrow">Echipa</span>
+      <h2>Patru oameni, câte un serviciu fiecare.</h2>
+      <ul class="team">
+        <li><div class="av" aria-hidden="true">S</div><b>Sebi</b><div class="role">Team manager · Product Owner</div>
+          <p>Backlog și planificare, api-gateway, deploy pe Azure.</p></li>
+        <li><div class="av" aria-hidden="true">A</div><b>Adi</b><div class="role">Technical Lead</div>
+          <p>identity-service, securitate JWT, Docker și CI.</p></li>
+        <li><div class="av" aria-hidden="true">A</div><b>Ayan</b><div class="role">Scrum Master · baze de date</div>
+          <p>station-service, schemele SQL, testele Postman.</p></li>
+        <li><div class="av" aria-hidden="true">C</div><b>Cosmin</b><div class="role">Dezvoltator backend</div>
+          <p>booking-service: rezervări, sesiuni și facturi.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Încearcă aplicația cu un cont demo.</h2>
+      <a class="btn btn-primary" style="background:var(--navy);color:var(--gold)" href="app.html">Deschide aplicația
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Charge<b style="color:var(--gold)">Grid</b> · proiect universitar, UniTBv</span>
+    <span>Proiect de Software pentru Telecomunicații · 2026–2027</span>
+  </div>
+</footer>
+</body>
+</html>

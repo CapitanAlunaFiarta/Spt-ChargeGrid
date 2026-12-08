@@ -1,0 +1,83 @@
+# Pornire: cp .env.example .env  apoi  docker compose up -d --build
+# În exterior e publicat doar api-gateway (portul 8080); restul comunică pe rețeaua chargegrid-net.
+
+x-service: &service
+  restart: unless-stopped
+  networks: [chargegrid-net]
+  depends_on:
+    mysql:
+      condition: service_healthy
+
+x-common-env: &common-env
+  JWT_SECRET: ${JWT_SECRET:?Seteaza JWT_SECRET in .env}
+  DB_PASSWORD: ${DB_PASSWORD:?Seteaza DB_PASSWORD in .env}
+  TZ: Europe/Bucharest
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Seteaza MYSQL_ROOT_PASSWORD in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Seteaza DB_PASSWORD in .env}
+      TZ: Europe/Bucharest
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP (127.0.0.1), nu socket: serverul temporar din timpul inițializării nu ascultă pe rețea
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [chargegrid-net]
+
+  identity-service:
+    <<: *service
+    build: { context: ., args: { MODULE: identity-service } }
+    image: chargegrid/identity-service
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://mysql:3306/identity_db
+      DB_USER: identity_user
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Seteaza ADMIN_PASSWORD in .env}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?Seteaza OPERATOR_PASSWORD in .env}
+
+  station-service:
+    <<: *service
+    build: { context: ., args: { MODULE: station-service } }
+    image: chargegrid/station-service
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://mysql:3306/station_db
+      DB_USER: station_user
+
+  booking-service:
+    <<: *service
+    build: { context: ., args: { MODULE: booking-service } }
+    image: chargegrid/booking-service
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://mysql:3306/booking_db
+      DB_USER: booking_user
+      STATION_SERVICE_URL: http://station-service:8082
+
+  api-gateway:
+    build: { context: ., args: { MODULE: api-gateway } }
+    image: chargegrid/api-gateway
+    restart: unless-stopped
+    environment:
+      IDENTITY_URL: http://identity-service:8081
+      STATION_URL: http://station-service:8082
+      BOOKING_URL: http://booking-service:8083
+      TZ: Europe/Bucharest
+    ports:
+      - "8080:8080"
+    depends_on: [identity-service, station-service, booking-service]
+    networks: [chargegrid-net]
+
+networks:
+  chargegrid-net:
+
+volumes:
+  mysql-data:

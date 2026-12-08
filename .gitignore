@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.env
+.DS_Store
+*.log
+diag.txt
+_src.tgz
