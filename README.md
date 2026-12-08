@@ -98,29 +98,18 @@ Erorile au corp JSON: `{"timestamp", "status", "error", "message", "path"}`.
 
 ## Deploy pe Azure (VM + Docker Compose)
 
-Cu [Azure CLI](https://learn.microsoft.com/cli/azure/) și contul Azure for Students:
+Din [Azure Cloud Shell](https://shell.azure.com) (Bash), cu contul Azure for Students:
 
 ```bash
-az login
-az group create --name chargegrid-rg --location westeurope
-az vm create --resource-group chargegrid-rg --name chargegrid-vm --image Ubuntu2404 \
-  --size Standard_B2s --admin-username azureuser --generate-ssh-keys
-az vm open-port --resource-group chargegrid-rg --name chargegrid-vm --port 8080
-ssh azureuser@<IP-ul public afișat>
+git clone https://github.com/CapitanAlunaFiarta/spt-chargegrid.git && bash spt-chargegrid/scripts/azure-deploy.sh
 ```
 
-Pe mașina virtuală:
+Scriptul creează un VM Ubuntu (`Standard_B2s`, `swedencentral`; se schimbă cu `LOC=... SIZE=...`), îl configurează prin
+cloud-init (Docker, clonare, `.env` cu parole generate aleator, `docker compose up -d --build`), deschide portul 8080 și
+afișează adresa și parolele noi pentru admin și operator. Build-ul pe VM durează în jur de 10 minute.
 
-```bash
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker $USER && newgrp docker
-git clone <adresa repository-ului> chargegrid && cd chargegrid
-cp .env.example .env && nano .env   # parole noi și un JWT_SECRET nou!
-docker compose up -d --build
-```
-
-Apoi în Postman `baseUrl = http://<IP-ul public>:8080`. După o modificare: `git pull && docker compose up -d --build`.
-Mașina se oprește din portal sau cu `az vm deallocate`, ca să nu consume creditul.
+Apoi în Postman `baseUrl = http://<IP-ul public>:8080`. După o modificare, pe VM: `cd /opt/chargegrid && sudo git pull && sudo docker compose up -d --build`.
+Mașina se oprește cu `az vm deallocate -g chargegrid-rg -n chargegrid-vm`, ca să nu consume creditul.
 
 ## Ce nu face (încă)
 
