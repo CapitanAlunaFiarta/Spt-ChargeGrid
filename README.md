@@ -104,12 +104,12 @@ Din [Azure Cloud Shell](https://shell.azure.com) (Bash), cu contul Azure for Stu
 git clone https://github.com/CapitanAlunaFiarta/spt-chargegrid.git && bash spt-chargegrid/scripts/azure-deploy.sh
 ```
 
-Scriptul creează un VM Ubuntu (`Standard_B2s`, `germanywestcentral`; se schimbă cu `LOC=... SIZE=...`), îl configurează prin
+Scriptul creează un VM Ubuntu (`Standard_B2s_v2`, `spaincentral`; se schimbă cu `LOC=... SIZE=...`), îl configurează prin
 cloud-init (Docker, clonare, `.env` cu parole generate aleator, `docker compose up -d --build`), deschide portul 8080 și
 afișează adresa și parolele noi pentru admin și operator. Build-ul pe VM durează în jur de 10 minute.
 
 Apoi în Postman `baseUrl = http://<IP-ul public>:8080`. După o modificare, pe VM: `cd /opt/chargegrid && sudo git pull && sudo docker compose up -d --build`.
-Mașina se oprește cu `az vm deallocate -g chargegrid-rg -n chargegrid-vm`, ca să nu consume creditul.
+Mașina se oprește cu `az vm deallocate -g chargegrid-spaincentral -n chargegrid-vm`, ca să nu consume creditul.
 
 ## Ce nu face (încă)
 

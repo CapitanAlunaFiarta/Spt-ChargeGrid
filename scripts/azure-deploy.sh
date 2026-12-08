@@ -3,10 +3,10 @@
 # Rulează în Azure Cloud Shell (Bash): bash scripts/azure-deploy.sh
 set -euo pipefail
 
-RG=${RG:-chargegrid-rg}
+RG=${RG:-chargegrid-spaincentral}
 VM=${VM:-chargegrid-vm}
-LOC=${LOC:-germanywestcentral}  # Azure for Students permite doar câteva regiuni UE
-SIZE=${SIZE:-Standard_B2s}
+LOC=${LOC:-spaincentral}  # Azure for Students permite doar câteva regiuni UE
+SIZE=${SIZE:-Standard_B2s_v2}  # 2 vCPU, 8 GB; B2s nu are capacitate în regiunile de student
 REPO=${REPO:-https://github.com/CapitanAlunaFiarta/spt-chargegrid.git}
 
 rnd() { openssl rand -hex 16; }
