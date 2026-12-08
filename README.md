@@ -104,7 +104,7 @@ Din [Azure Cloud Shell](https://shell.azure.com) (Bash), cu contul Azure for Stu
 git clone https://github.com/CapitanAlunaFiarta/spt-chargegrid.git && bash spt-chargegrid/scripts/azure-deploy.sh
 ```
 
-Scriptul creează un VM Ubuntu (`Standard_B2s`, `swedencentral`; se schimbă cu `LOC=... SIZE=...`), îl configurează prin
+Scriptul creează un VM Ubuntu (`Standard_B2s`, `germanywestcentral`; se schimbă cu `LOC=... SIZE=...`), îl configurează prin
 cloud-init (Docker, clonare, `.env` cu parole generate aleator, `docker compose up -d --build`), deschide portul 8080 și
 afișează adresa și parolele noi pentru admin și operator. Build-ul pe VM durează în jur de 10 minute.
 

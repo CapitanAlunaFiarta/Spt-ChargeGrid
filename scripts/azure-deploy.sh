@@ -5,7 +5,7 @@ set -euo pipefail
 
 RG=${RG:-chargegrid-rg}
 VM=${VM:-chargegrid-vm}
-LOC=${LOC:-swedencentral}
+LOC=${LOC:-germanywestcentral}  # Azure for Students permite doar câteva regiuni UE
 SIZE=${SIZE:-Standard_B2s}
 REPO=${REPO:-https://github.com/CapitanAlunaFiarta/spt-chargegrid.git}
 
